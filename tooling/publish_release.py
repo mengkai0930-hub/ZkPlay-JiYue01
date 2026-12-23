@@ -25,6 +25,12 @@ sys.path.insert(0, str(TOKEN_HELPERS))
 from connected_github import connected_token  # noqa: E402
 
 
+class GitHubApiError(RuntimeError):
+    def __init__(self, message: str, code: int):
+        super().__init__(message)
+        self.code = code
+
+
 def api_request(token: str, method: str, url: str, payload=None, raw: bytes | None = None,
                 content_type: str = "application/json; charset=utf-8", timeout: int = 120):
     headers = {
@@ -39,17 +45,34 @@ def api_request(token: str, method: str, url: str, payload=None, raw: bytes | No
     if data is not None:
         headers["Content-Type"] = content_type
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        body = response.read()
-        if response.status == 204 or not body:
-            return {}
-        return json.loads(body.decode("utf-8"))
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = response.read()
+            if response.status == 204 or not body:
+                return {}
+            return json.loads(body.decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:1200]
+        raise GitHubApiError(f"GitHub HTTP {e.code} for {method} {url}: {detail}", e.code) from None
 
 
 def push_source(token: str, source_root: Path, message: str) -> str:
     files = sorted(p for p in source_root.rglob("*") if p.is_file())
     if not files:
         raise SystemExit("source root is empty")
+    # GitHub's Git Data API rejects blob creation on a completely empty repo.
+    # Bootstrap main with a real contents-API commit, then normal tree flow works.
+    try:
+        api_request(token, "GET", f"{API}/git/ref/heads/main")
+    except GitHubApiError as e:
+        if e.code in (404, 409):
+            api_request(token, "PUT", f"{API}/contents/README.md", {
+                "message": "Initialize ZkPlay JiYue01 repository",
+                "content": base64.b64encode("# ZkPlay JiYue 01\n".encode("utf-8")).decode("ascii"),
+                "branch": "main",
+            })
+        else:
+            raise
     tree_items = []
     for path in files:
         rel = path.relative_to(source_root).as_posix()
@@ -64,7 +87,7 @@ def push_source(token: str, source_root: Path, message: str) -> str:
     try:
         ref = api_request(token, "GET", f"{API}/git/ref/heads/main")
         parent = ref["object"]["sha"]
-    except urllib.error.HTTPError as e:
+    except GitHubApiError as e:
         if e.code not in (404, 409):
             raise
     tree_payload = {"tree": tree_items}
@@ -116,7 +139,7 @@ def publish_release(token: str, dist: Path, version: str, notes_file: Path, veri
         existing = api_request(token, "GET", f"{API}/releases/tags/{tag}")
         if existing:
             raise SystemExit(f"release {tag} already exists; refusing to overwrite")
-    except urllib.error.HTTPError as e:
+    except GitHubApiError as e:
         if e.code != 404:
             raise
     release = api_request(token, "POST", f"{API}/releases", {

@@ -1,0 +1,53 @@
+{
+  "verified_at_unix": 1798022537,
+  "public_api": "https://api.github.com/repos/mengkai0930-hub/ZkPlay-JiYue01/releases/tags/v0.4.6-jiyue01.1",
+  "http_status": 200,
+  "html_url": "https://github.com/mengkai0930-hub/ZkPlay-JiYue01/releases/tag/v0.4.6-jiyue01.1",
+  "tag_name": "v0.4.6-jiyue01.1",
+  "draft": false,
+  "prerelease": false,
+  "authenticated_download": false,
+  "assets": [
+    {
+      "name": "ZkPlay-JiYue01-0.4.6-jiyue01.1.apk",
+      "url": "https://github.com/mengkai0930-hub/ZkPlay-JiYue01/releases/download/v0.4.6-jiyue01.1/ZkPlay-JiYue01-0.4.6-jiyue01.1.apk",
+      "http_status": 200,
+      "bytes": 12040411,
+      "sha256_remote": "6ee35bc2c40169942843bdd5c42f501254cd69015413d42fc1ee4ac6a29db323",
+      "sha256_local": "6ee35bc2c40169942843bdd5c42f501254cd69015413d42fc1ee4ac6a29db323",
+      "matches": true,
+      "github_digest": "sha256:6ee35bc2c40169942843bdd5c42f501254cd69015413d42fc1ee4ac6a29db323"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "url": "https://github.com/mengkai0930-hub/ZkPlay-JiYue01/releases/download/v0.4.6-jiyue01.1/SHA256SUMS.txt",
+      "http_status": 200,
+      "bytes": 304,
+      "sha256_remote": "3ea33c34b2ca9b0e36ce5d8de5eedd7fbe6dec8e16aa077ecc553b6cdae77de0",
+      "sha256_local": "3ea33c34b2ca9b0e36ce5d8de5eedd7fbe6dec8e16aa077ecc553b6cdae77de0",
+      "matches": true,
+      "github_digest": "sha256:3ea33c34b2ca9b0e36ce5d8de5eedd7fbe6dec8e16aa077ecc553b6cdae77de0"
+    },
+    {
+      "name": "update-manifest.json",
+      "url": "https://github.com/mengkai0930-hub/ZkPlay-JiYue01/releases/download/v0.4.6-jiyue01.1/update-manifest.json",
+      "http_status": 200,
+      "bytes": 602,
+      "sha256_remote": "8b12a93d935dd13af934879533553ad4b264a01376c74f87c03b27086b60d74b",
+      "sha256_local": "8b12a93d935dd13af934879533553ad4b264a01376c74f87c03b27086b60d74b",
+      "matches": true,
+      "github_digest": "sha256:8b12a93d935dd13af934879533553ad4b264a01376c74f87c03b27086b60d74b"
+    },
+    {
+      "name": "ZkPlay-JiYue01-0.4.6-jiyue01.1-adapter-source.zip",
+      "url": "https://github.com/mengkai0930-hub/ZkPlay-JiYue01/releases/download/v0.4.6-jiyue01.1/ZkPlay-JiYue01-0.4.6-jiyue01.1-adapter-source.zip",
+      "http_status": 200,
+      "bytes": 10958659,
+      "sha256_remote": "aed8fe0100d44870b9caa1547ea300672efa942859b5c4d92bb8076c22b8b313",
+      "sha256_local": "aed8fe0100d44870b9caa1547ea300672efa942859b5c4d92bb8076c22b8b313",
+      "matches": true,
+      "github_digest": "sha256:aed8fe0100d44870b9caa1547ea300672efa942859b5c4d92bb8076c22b8b313"
+    }
+  ],
+  "ok": true
+}

@@ -5,7 +5,7 @@
 
 ## 先看结论与边界
 
-- **已交付**：独立签名 APK、公开 GitHub 仓库与 Release、`SHA256SUMS.txt`、`update-manifest.json`、完整适配层源码与重新打包脚本。
+- **已交付**：独立签名 APK、公开 GitHub 仓库与 Release、`SHA256SUMS.txt`、`update-manifest.json`、完整适配层源码与重新打包脚本；公开匿名回下载 APK、校验和清单、更新清单、源码归档四个附件全部 HTTP 200 且哈希一致。
 - **延迟结论：未实车验证。** 没有极越 01 实车，也没有 iPhone，因此不能声称 ZkPlay 已比 DiPlay“明显更快”或已被用户实车接受。能确认的是：本次没有改动 ZkPlay 的 H.264/H.265 解码、低延迟解码器选择、Surface、音频输出、AAC/Opus 路径；新增代码不接入任何逐帧回调。
 - **第 2、3 屏结论：静态与单测通过，OEM 实际准许范围未实车验证。** 所有原生是否接受 `setLaunchBounds(2160,0,6480,960)` 与 Window 参数，必须按[实车验收清单](docs/实车验收清单.md)确认。
 - **小宇宙结论：Adapter-only，未实车验证。** 只声明 Adapter 的 `DISCOVER` / `PROTOCOL=1` / `CAPABILITIES=0`，没有声明 Playback、歌词、外观、诊断、生命周期、全屏或音频焦点能力。
@@ -26,6 +26,8 @@
 | 架构 | 原包保留 `arm64-v8a` 与 `armeabi-v7a`；极越 64 位座舱适用 `arm64-v8a` |
 | minSdk / targetSdk / compileSdk | 24 / 37 / 37 |
 | 更新仓库 | <https://github.com/mengkai0930-hub/ZkPlay-JiYue01> |
+| 已发布 Release（非草稿） | <https://github.com/mengkai0930-hub/ZkPlay-JiYue01/releases/tag/v0.4.6-jiyue01.1> |
+| 公开回下载 | 匿名 HTTP 200；APK 12,040,411 B，SHA-256 与本地/`SHA256SUMS.txt`/GitHub digest 全一致；四个附件均 matches=true（[JSON](verification/public-release-download.json)） |
 
 独立密钥保存在工作区 `zkplay-jiyue/signing/`，密码只在本地私有属性文件中；.gitignore/源码归档/Release 均不包含私钥、密码或任何 Token。后续版本必须继续使用这把 ZkPlay 专用密钥；它与 DiPlay 的密钥、证书、仓库均不同。由于签名不同，不能直接覆盖官方原签的 ZkPlay；首次安装需先自行备份，并仅卸载旧 ZkPlay，不能卸载 DiPlay 或清理其它应用。
 
@@ -74,6 +76,7 @@ dist/                             已签名 APK、SHA256SUMS、更新清单、�
 - 主机纯逻辑：**22/22** 断言通过（几何目标、单窗回退、校验和解析、路径穿越拒绝、更新 URL 仅限本仓库）。
 - 静态 APK：`apksigner` v2/v3 通过；`aapt2`/`apkanalyzer` 包名、versionName/versionCode、SDK、权限、启动 Activity 检查通过；三 DEX 可解析；Simo Adapter 元数据与更新组件已合并。
 - 内嵌模块：`classes3.dex` 被注入，patched core dex 在 bundle 中的 SHA-256 与清单一致，audio/video/vehicle 模块为原字节。
+- 公开 Release：`draft=false`、`prerelease=false`；GitHub Release API 对 APK 返回 digest `sha256:6ee35bc2…db323`，匿名下载实算相同；`update-manifest.json` 的包名、versionCode、大小、SHA 与最终 APK/车机更新器读取路径一致。
 - **未通过/未执行**：无 ADB 设备、无 emulator 二进制、无 Robolectric 运行环境；因此没有把主机测试写成模拟器/实车通过，也没有完整上游私有测试套件可运行。详见[适配验证报告](verification/适配验证报告.md)。
 
 许可证：适配层源码按 GPL-3.0-or-later 提供，见 [`LICENSE-GPL-3.0.txt`](LICENSE-GPL-3.0.txt)。原 APK 内“关于”文案声明 Receiver 基于 xcertplay（GPL-3.0）、界面遵循 DiAuto 设计（AGPL-3.0）；本仓库不改变、不删除这些声明，也不把 xcertplay/DiAuto 的代码冒充为 ZkPlay 源码。
