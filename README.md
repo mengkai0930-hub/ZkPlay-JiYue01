@@ -20,7 +20,7 @@
 | versionCode | `46001`（基线 1307） |
 | APK | [`ZkPlay-JiYue01-0.4.6-jiyue01.1.apk`](dist/ZkPlay-JiYue01-0.4.6-jiyue01.1.apk) |
 | 大小 | 12,040,411 字节 |
-| APK SHA-256 | `6ee35bc2c40169942843bdd5c42f501254cd69015413d42fc1ee4ac6a29db323` |
+| APK SHA-256 | `3014a514efb0bb74df688933c847849cc713e8c31071e917b1564ca161f9d3a5` |
 | 签名 | APK Signature Scheme v2 + v3；RSA 3072；证书 `CN=ZkPlay JiYue 01 Community Build, OU=Independent Adaptation, O=Community, L=Local, ST=Local, C=CN` |
 | 签名证书 SHA-256 | `2cbef0513787e64a91335b560b11656430dbfccc1b6358a3b52d5b3b4b08ba7d` |
 | 架构 | 原包保留 `arm64-v8a` 与 `armeabi-v7a`；极越 64 位座舱适用 `arm64-v8a` |
@@ -76,7 +76,7 @@ dist/                             已签名 APK、SHA256SUMS、更新清单、�
 - 主机纯逻辑：**22/22** 断言通过（几何目标、单窗回退、校验和解析、路径穿越拒绝、更新 URL 仅限本仓库）。
 - 静态 APK：`apksigner` v2/v3 通过；`aapt2`/`apkanalyzer` 包名、versionName/versionCode、SDK、权限、启动 Activity 检查通过；三 DEX 可解析；Simo Adapter 元数据与更新组件已合并。
 - 内嵌模块：`classes3.dex` 被注入，patched core dex 在 bundle 中的 SHA-256 与清单一致，audio/video/vehicle 模块为原字节。
-- 公开 Release：`draft=false`、`prerelease=false`；GitHub Release API 对 APK 返回 digest `sha256:6ee35bc2…db323`，匿名下载实算相同；`update-manifest.json` 的包名、versionCode、大小、SHA 与最终 APK/车机更新器读取路径一致。
+- 公开 Release：`draft=false`、`prerelease=false`；GitHub Release API 对 APK 返回 digest `sha256:3014a514…d3a5`，匿名下载实算相同；`update-manifest.json` 的包名、versionCode、大小、SHA 与最终 APK/车机更新器读取路径一致。
 - **未通过/未执行**：无 ADB 设备、无 emulator 二进制、无 Robolectric 运行环境；因此没有把主机测试写成模拟器/实车通过，也没有完整上游私有测试套件可运行。详见[适配验证报告](verification/适配验证报告.md)。
 
 许可证：适配层源码按 GPL-3.0-or-later 提供，见 [`LICENSE-GPL-3.0.txt`](LICENSE-GPL-3.0.txt)。原 APK 内“关于”文案声明 Receiver 基于 xcertplay（GPL-3.0）、界面遵循 DiAuto 设计（AGPL-3.0）；本仓库不改变、不删除这些声明，也不把 xcertplay/DiAuto 的代码冒充为 ZkPlay 源码。

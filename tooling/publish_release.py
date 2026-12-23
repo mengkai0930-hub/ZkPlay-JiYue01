@@ -122,7 +122,8 @@ def public_get(url: str, binary: bool = False, timeout: int = 180):
         return r.status, r.read()
 
 
-def publish_release(token: str, dist: Path, version: str, notes_file: Path, verification: Path) -> None:
+def publish_release(token: str, dist: Path, version: str, notes_file: Path, verification: Path,
+                    replace_existing: bool = False) -> None:
     tag = f"v{version}"
     apk_name = f"ZkPlay-JiYue01-{version}.apk"
     source_name = f"ZkPlay-JiYue01-{version}-adapter-source.zip"
@@ -135,17 +136,27 @@ def publish_release(token: str, dist: Path, version: str, notes_file: Path, veri
     manifest = json.loads((dist / "update-manifest.json").read_text(encoding="utf-8"))
     if manifest["apkName"] != apk_name or manifest["apkSha256"] != expected[apk_name] or manifest["versionCode"] <= 1307:
         raise SystemExit("update-manifest does not match the local APK")
+    existing = None
     try:
         existing = api_request(token, "GET", f"{API}/releases/tags/{tag}")
-        if existing:
-            raise SystemExit(f"release {tag} already exists; refusing to overwrite")
     except GitHubApiError as e:
         if e.code != 404:
             raise
-    release = api_request(token, "POST", f"{API}/releases", {
-        "tag_name": tag, "target_commitish": "main", "name": f"ZkPlay JiYue 01 {version}",
-        "body": notes_file.read_text(encoding="utf-8"), "draft": True, "prerelease": False,
-    })
+    if existing and not replace_existing:
+        raise SystemExit(f"release {tag} already exists; pass --replace-existing only for an explicit same-tag correction")
+    notes = notes_file.read_text(encoding="utf-8")
+    if existing:
+        # Explicit correction of an unpublished-to-owner build: keep tag/identity, replace every asset.
+        release = api_request(token, "PATCH", f"{API}/releases/{existing['id']}", {
+            "name": f"ZkPlay JiYue 01 {version}", "body": notes, "draft": False, "prerelease": False,
+        })
+        for asset in existing.get("assets", []):
+            api_request(token, "DELETE", f"{API}/releases/assets/{asset['id']}")
+    else:
+        release = api_request(token, "POST", f"{API}/releases", {
+            "tag_name": tag, "target_commitish": "main", "name": f"ZkPlay JiYue 01 {version}",
+            "body": notes, "draft": True, "prerelease": False,
+        })
     rid = str(release["id"])
     upload = str(release["upload_url"]).replace("{?name,label}", "")
     if not upload.startswith("https://uploads.github.com/") or not rid:
@@ -215,6 +226,7 @@ def main() -> None:
     p.add_argument("--notes-file")
     p.add_argument("--verification", default="verification/public-release-download.json")
     p.add_argument("--skip-source", action="store_true")
+    p.add_argument("--replace-existing", action="store_true")
     args = p.parse_args()
     token = connected_token()
     me = api_request(token, "GET", "https://api.github.com/user")
@@ -233,7 +245,8 @@ def main() -> None:
     if args.dist and args.version and args.notes_file:
         if not commit:
             raise SystemExit("no main commit")
-        publish_release(token, Path(args.dist), args.version, Path(args.notes_file), Path(args.verification))
+        publish_release(token, Path(args.dist), args.version, Path(args.notes_file), Path(args.verification),
+                        args.replace_existing)
 
 
 if __name__ == "__main__":

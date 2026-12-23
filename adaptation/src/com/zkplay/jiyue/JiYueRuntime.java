@@ -56,9 +56,11 @@ public final class JiYueRuntime {
                     source = "maximum-window-metrics";
                 } catch (RuntimeException ignored) {}
             }
-            if (Build.VERSION.SDK_INT >= 23 && context instanceof Activity) {
+            if (wm != null && Build.VERSION.SDK_INT >= 23) {
                 try {
-                    Display d = ((Activity) context).getDisplay();
+                    // getDefaultDisplay/getMode work on API 23+ including API 24-29;
+                    // Activity.getDisplay() itself is only available from API 30.
+                    Display d = wm.getDefaultDisplay();
                     if (d != null && d.getMode() != null) {
                         Display.Mode mode = d.getMode();
                         int pw = mode.getPhysicalWidth();
@@ -124,7 +126,7 @@ public final class JiYueRuntime {
                     android.util.Log.i(TAG, activity.getClass().getSimpleName() + " " + state);
                 }
             }
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError e) {
             // OEM may refuse the request. Keep the current ZkPlay window untouched rather than crash.
             android.util.Log.w(TAG, "Window bounds request ignored: " + e.getClass().getSimpleName());
         }
@@ -145,7 +147,7 @@ public final class JiYueRuntime {
             ActivityOptions options = ActivityOptions.makeBasic();
             options.setLaunchBounds(new Rect(b.left, b.top, b.right, b.bottom));
             activity.startActivity(intent, options.toBundle());
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError e) {
             android.util.Log.w(TAG, "Launch bounds refused, using standard start: " + e.getClass().getSimpleName());
             activity.startActivity(intent);
         }
