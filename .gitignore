@@ -1,0 +1,8 @@
+# Private signing material and local reverse-engineering/build scratch are never published.
+signing/
+build/
+analysis/
+apktool-base/
+apktool-framework/
+__pycache__/
+*.pyc
